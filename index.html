@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Batman-ku!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #0b1e36;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.05) 0%, transparent 80%),
+                linear-gradient(45deg, #0f2b48 25%, transparent 25%, transparent 75%, #0f2b48 75%, #0f2b48),
+                linear-gradient(45deg, #0f2b48 25%, transparent 25%, transparent 75%, #0f2b48 75%, #0f2b48);
+            background-size: 100% 100%, 60px 60px, 60px 60px;
+            background-position: 0 0, 0 0, 30px 30px;
+            color: #1a1a1a; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* ========== AUDIO PLAYER LAYOUT ========== */
+        .audio-container {
+            background: rgba(17, 42, 70, 0.85);
+            border: 2px solid #f1c40f;
+            padding: 12px 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            width: 100%;
+            max-width: 350px;
+            transition: all 0.3s ease;
+        }
+
+        .audio-info {
+            flex-grow: 1;
+        }
+
+        .audio-title {
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .audio-sub {
+            color: #f1c40f;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        .play-btn {
+            background: #f1c40f;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Pembungkus Utama */
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 850px;
+            height: 600px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1500px;
+        }
+
+        /* ========== ELEMEN AMPLOP ========== */
+        .envelope {
+            position: absolute;
+            width: 100%;
+            max-width: 650px;
+            height: 420px;
+            background: #112a46;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            cursor: pointer;
+            z-index: 10;
+            transition: transform 0.5s ease, opacity 0.5s ease;
+        }
+
+        .envelope:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Lipatan Atas Amplop - Diperpendek agar tidak menutupi tombol kuning */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 325px solid transparent;
+            border-right: 325px solid transparent;
+            border-top: 110px solid #1a3a5f; /* Diubah dari 210px ke 110px agar lebih naik */
+            transform-origin: top;
+            transition: transform 0.4s ease-in-out;
+            z-index: 12;
+        }
+
+        @media (max-width: 650px) {
+            .envelope-flap {
+                border-left-width: calc(50vw - 20px);
+                border-right-width: calc(50vw - 20px);
+            }
+        }
+
+        /* Bagian Depan Amplop (Kantong) */
+        .envelope-pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #163558 0%, #0f253f 100%);
+            border-radius: 0 0 15px 15px;
+            z-index: 11;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Segel Motif Batman / Teks Pembuka */
+        .bat-seal {
+            background: #f1c40f;
+            color: #111;
+            padding: 15px 30px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            box-shadow: 0 5px 15px rgba(241, 196, 15, 0.4);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-align: center;
+            border: 2px solid #000;
+            z-index: 13; /* Memastikan berada di paling depan lipatan */
+        }
+
+        .bat-seal span {
+            font-size: 0.8rem;
+            display: block;
+            margin-top: 5px;
+            color: #333;
+        }
+
+        /* ========== ELEMEN SURAT ========== */
+        .letter {
+            position: absolute;
+            width: 100%;
+            max-width: 800px;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 60px 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: scale(0.7) translateY(100px);
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* ========== LOGIKA PASCA DIKLIK ========== */
+        .container.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .container.open .envelope {
+            transform: translateY(200px) scale(0.8);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .container.open .letter {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            z-index: 20;
+        }
+
+        /* ========== KONTEN SURAT ========== */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px dashed #cbd5e1;
+        }
+
+        h1 { 
+            font-family: 'Crimson Text', serif; 
+            font-size: 3.8rem; 
+            font-weight: 600; 
+            color: #0f253f; 
+            margin-bottom: 8px; 
+        }
+
+        .date { 
+            font-size: 1.2rem; 
+            color: #64748b; 
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .message { 
+            font-size: 1.4rem; 
+            line-height: 2; 
+            color: #334155; 
+            text-align: justify;
+        }
+
+        .message p {
+            margin-bottom: 28px;
+            text-indent: 30px;
+        }
+
+        .signature {
+            text-align: right;
+            font-size: 1.3rem;
+            color: #475569;
+            font-style: italic;
+            font-family: 'Crimson Text', serif;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 25px;
+            margin-top: 50px;
+        }
+
+        .close-btn {
+            display: inline-block;
+            margin-top: 20px;
+            background: #112a46;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            border: none;
+            transition: background 0.3s;
+        }
+        .close-btn:hover {
+            background: #1d4472;
+        }
+
+        /* RESPONSIVE LAYOUT UNTUK HP */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            .audio-container {
+                max-width: 290px;
+                padding: 8px 15px;
+                margin-bottom: 15px;
+            }
+            .container {
+                height: auto;
+                min-height: 450px;
+            }
+            .envelope {
+                height: 350px;
+            }
+            .envelope-flap {
+                border-top-width: 90px; /* Menyesuaikan kemiringan segitiga di HP */
+            }
+            .letter {
+                padding: 40px 20px;
+            }
+            h1 { 
+                font-size: 2.3rem; 
+            }
+            .message { 
+                font-size: 1.15rem; 
+                text-align: left;
+            }
+            .message p {
+                text-indent: 0;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="audio-container">
+        <button class="play-btn" id="playBtn" onclick="toggleAudio()">▶</button>
+        <div class="audio-info">
+            <div class="audio-title">Serta Mulia</div>
+            <div class="audio-sub">Sal Priadi</div>
+        </div>
+        <audio id="bgMusic" src="https://reazzahraa.github.io/lagu/Sal%20Priadi%20-%20Serta%20Mulia%20(Official%20Lyric%20Video)%20%5Bq6on6wvbvwk%5D.mp3" preload="auto" loop></audio>
+    </div>
+
+    <div class="container" id="boxContainer">
+        
+        <div class="envelope" onclick="openLetter()">
+            <div class="envelope-flap"></div>
+            <div class="envelope-pocket">
+                <div class="bat-seal">
+                    Bat-Seal 🦇 UNTUK PACARKU
+                    <span>( Klik untuk membuka )</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="letter">
+            <div class="header">
+                <h1>Happy Birthday</h1>
+                <div class="date">18 JUNI 2026</div>
+            </div>
+
+            <div class="message">
+                <p>Hai Sayang,</p>
+                
+                <p>Hari ini hari kamu ulang tahun, omagaaa. Happy birthday yaaaa sayangkuuu.</p>
+                
+                <p>Kamu tau ga si, when I first met you, I didn't think you would become important to me. We used to be just friends, now you're someone I can't go a day without talking to. I deeply appreciate every little thing you do for me, and maybe I don’t say it enough, but you matter more than you think you do. Thank you for loving me the way I wished to be loved before. You have no idea how much joy you've brought to my life. Karena itu, aku sangat amat sangat bersyukur punya kamu yang bisa ngadepin dan sabar sama semua sifat aku. Maaf ya kalau kerjaan aku sering bikin kamu emosi dan harus nahan sabar berkali-kali. Aku percaya sayang kamu yang tulus ke aku bakal jadi lancarnya rejeki buat kamu.</p>
+                
+                <p>Di ulang tahun kali ini, aku harap kamu sehat selalu, dapet lebih banyak momen yang bikin kamu bahagia sampai ketawa lepas, less overthinking, dan dideketin sama hal-hal yang emang pantes kamu dapetin. Kurangin begadangnya kalo bisa, kurangin rokoknya and vape-nya, karena jujur aku sedih kalau kamu stress dan pelampiasannya ke sana. Banyakin minum air putih, jangan minum kopi terus.</p>
+                
+                <p>Dan sayang, aku tau kamu bisa jadi laki-laki paling kuat di keluarga kamu, kamu bisa berdiri paling tegar buat ngadepin dunia. Tapi kalo sama aku, kamu ga perlu pura-pura kuat. Kamu boleh jadi yang paling rapuh, jadi manja, and biarin aku jadi rumah yang selalu kamu tuju, kapanpun dan dalam keadaan apapun.</p>
+                
+                <p>Jadi semangat terus yaa sayangkuu. Aku tau kamu hebat, buktinya kamu bisa sampe di titik ini. I'm so proud of you, sayang. Kalo suatu saat kamu lagi capek sama masalah yang itu-itu lagi, jangan kecewa atau marah sama diri kamu sendiri yaa? Kamu udah ngelakuin yang terbaik kok. Kalo kamu nanti capek, istirahat yaa, jangan sampai nyerah. Kamu udah bertahan sampai titik ini aja udah keren banget. Sayang sama diri kamu sendiri, and kamu harus bangga sama setiap proses yang kamu jalanin, karena setiap prosesnya pasti bikin kamu lebih baik dari sebelumnya.</p>
+                
+                <p style="text-align: center; font-weight: 600; text-indent: 0; margin-top: 40px;">
+                    You’re the best boyfriend in the world. I LOVEE YOUU 🫶🏻🫶🏻🫶🏻
+                </p>
+            </div>
+
+            <div class="signature">
+                From,<br>
+                <strong>[pacar cantikmu]</strong>
+                <br>
+                <button class="close-btn" onclick="closeLetter(event)">Tutup Surat</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const myAudio = document.getElementById('bgMusic');
+        const playBtn = document.getElementById('playBtn');
+
+        // Fungsi Membuka Surat & Otomatis Putar Lagu
+        function openLetter() {
+            document.getElementById('boxContainer').classList.add('open');
+            
+            // Otomatis putar musik saat amplop diklik (diijinkan oleh browser karena ada interaksi user)
+            myAudio.play().then(() => {
+                playBtn.innerText = "⏸";
+            }).catch(error => {
+                console.log("Autoplay dicegah oleh browser, user bisa memutar manual via tombol.");
+            });
+        }
+
+        // Fungsi Menutup Surat
+        function closeLetter(event) {
+            event.stopPropagation(); 
+            document.getElementById('boxContainer').classList.remove('open');
+        }
+
+        // Fungsi Tombol Play / Pause Manual
+        function toggleAudio() {
+            if (myAudio.paused) {
+                myAudio.play();
+                playBtn.innerText = "⏸";
+            } else {
+                myAudio.pause();
+                playBtn.innerText = "▶";
+            }
+        }
+    </script>
+</body>
+</html>
